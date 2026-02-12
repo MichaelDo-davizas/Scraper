@@ -1,0 +1,19 @@
+Colors
+Primary:
+#152147
+Accent:
+#2A6DF4
+Background:
+#F5F7F9
+Text Primary:
+#0F1529
+Link:
+#0F1529
+Fonts
+Inter(body)
+Typography
+primary: Inter
+heading: Inter
+h1: 72px
+h2: 48px
+body: 20px
