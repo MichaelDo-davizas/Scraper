@@ -32,16 +32,35 @@ function saveSavedArticles() {
 // Load Articles from JSON
 async function loadArticles() {
     try {
-        // Try to load from filtered_articles.json
-        const response = await fetch('../.tmp/filtered_articles.json');
+        let data = null;
 
-        if (!response.ok) {
-            // If file doesn't exist, use mock data for demo
+        // Try multiple data sources in order of priority:
+        // 1. data/articles.json (Vercel / production)
+        // 2. ../.tmp/filtered_articles.json (local development with server)
+        const dataPaths = [
+            'data/articles.json',
+            '../.tmp/filtered_articles.json'
+        ];
+
+        for (const path of dataPaths) {
+            try {
+                const response = await fetch(path);
+                if (response.ok) {
+                    data = await response.json();
+                    console.log(`Loaded data from: ${path}`);
+                    break;
+                }
+            } catch (e) {
+                // Try next path
+            }
+        }
+
+        if (data && data.articles && data.articles.length > 0) {
+            allArticles = data.articles;
+        } else {
+            // Use mock data as fallback
             console.log('Using mock data for demonstration');
             allArticles = getMockArticles();
-        } else {
-            const data = await response.json();
-            allArticles = data.articles || [];
         }
 
         renderArticles();
@@ -49,7 +68,6 @@ async function loadArticles() {
         updateLastUpdated();
     } catch (error) {
         console.error('Error loading articles:', error);
-        // Use mock data as fallback
         allArticles = getMockArticles();
         renderArticles();
         updateMetrics();

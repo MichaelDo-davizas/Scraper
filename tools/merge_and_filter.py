@@ -95,6 +95,17 @@ def merge_and_filter():
     except Exception as e:
         print(f"❌ Error saving merged data: {e}")
     
+    # Also copy to dashboard/data/ for Vercel deployment
+    dashboard_data_dir = Path(__file__).parent.parent / 'dashboard' / 'data'
+    dashboard_data_dir.mkdir(exist_ok=True)
+    dashboard_file = dashboard_data_dir / 'articles.json'
+    try:
+        with open(dashboard_file, 'w', encoding='utf-8') as f:
+            json.dump(result, f, indent=2, ensure_ascii=False)
+        print(f"💾 Copied to dashboard: {dashboard_file}")
+    except Exception as e:
+        print(f"⚠️  Could not copy to dashboard: {e}")
+    
     return result
 
 if __name__ == '__main__':
